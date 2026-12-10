@@ -33,4 +33,3 @@
   <img src="https://streak-stats.demolab.com/?user=huzaifailyaas&hide_border=true" height="165" />
   <img src="./languages.svg" height="165" alt="Most used languages" />
 </p>
-
