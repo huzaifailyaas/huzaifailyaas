@@ -2,7 +2,7 @@ name: Daily update
 
 on:
   schedule:
-    - cron: "0 14 * * *"
+    - cron: "17 1,7,13,19 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,11 +13,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Commit daily update
+        with:
+          fetch-depth: 100
+      - name: Commit for today and fill yesterday if it was missed
+        env:
+          TZ: UTC
         run: |
-          date -u +"%Y-%m-%d" > .github/last-updated.txt
           git config user.name "huzaifailyaas"
           git config user.email "155349978+huzaifailyaas@users.noreply.github.com"
-          git add .github/last-updated.txt
-          git diff --cached --quiet || git commit -m "Daily update"
+          for D in "$(date -u -d yesterday +%F)" "$(date -u +%F)"; do
+            if git log --date=format-local:%Y-%m-%d --format=%ad | grep -qx "$D"; then
+              echo "$D already has a commit"
+              continue
+            fi
+            echo "$D" > .github/last-updated.txt
+            git add .github/last-updated.txt
+            GIT_AUTHOR_DATE="${D}T12:00:00Z" GIT_COMMITTER_DATE="${D}T12:00:00Z" \
+              git commit --allow-empty -m "Daily update"
+          done
           git push
